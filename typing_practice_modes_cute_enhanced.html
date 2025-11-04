@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Typing Practice — Cute Mode</title>
+<style>
+    :root{
+      --bg:#fffaf3; --card:#fff8ec; --accent:#f59e0b; --muted:#6b7280;
+      --good:#22c55e; --bad:#ef4444; --purple:#7c3aed;
+      --soft-pink:#ffeef6; --soft-blue:#eef9ff;
+    }
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;color:#222;background:
+      radial-gradient(1200px 600px at 10% 10%, #fff6f0 0%, transparent 12%),
+      radial-gradient(900px 400px at 90% 90%, #f7fbff 0%, transparent 10%),
+      linear-gradient(180deg,#fffaf3 0%, #fff3d9 100%);}
+    .wrap{max-width:980px;margin:36px auto;padding:26px;background:rgba(255,255,255,0.75);border-radius:18px;box-shadow:0 12px 40px rgba(2,6,23,0.08);position:relative;overflow:hidden}
+    header{display:flex;align-items:center;gap:14px}
+    h1{margin:0;font-size:22px}
+    p.lead{margin:0;color:var(--muted)}
+    /* floating emoji band */
+    .floaters{position:absolute;left:0;right:0;top:-12px;height:92px;pointer-events:none;overflow:visible}
+    .floater{position:absolute;font-size:26px;opacity:0.95;transform-origin:center;animation:floaty linear infinite}
+    @keyframes floaty{0%{transform:translateY(0) translateX(0) rotate(0)}50%{transform:translateY(8px) translateX(6px) rotate(6deg)}100%{transform:translateY(0) translateX(0) rotate(0)}}
+    /* phrase box */
+    .phrase-box{background:var(--card);padding:18px;border-radius:14px;font-size:28px;line-height:1.4;min-height:92px;display:flex;align-items:center;transition:transform .18s ease, box-shadow .18s ease}
+    .phrase-box.complete{transform:translateY(-6px) scale(1.01);box-shadow:0 18px 40px rgba(124,58,237,0.06)}
+    .char{padding:2px 6px;border-radius:6px;display:inline-block}
+    .char.current{background:rgba(124,58,237,0.12);outline:2px solid rgba(124,58,237,0.12)}
+    .char.correct{color:var(--good);font-weight:600}
+    .char.incorrect{color:var(--bad);text-decoration:underline wavy}
+    /* controls */
+    .controls{display:flex;gap:12px;align-items:center;margin-top:14px}
+    select,button,input[type=text]{font-size:15px;border-radius:10px;padding:8px 12px;border:1px solid rgba(2,6,23,0.06)}
+    button{background:var(--accent);border:none;color:white;cursor:pointer;box-shadow:0 6px 18px rgba(245,158,11,0.12)}
+    button.secondary{background:#fff;border:1px solid rgba(2,6,23,0.06);color:#333}
+    .stats{display:flex;gap:16px;margin-left:auto;color:var(--muted);font-size:13px;align-items:center}
+    .meta{display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--muted);font-size:13px}
+    input[type=range]{width:140px}
+    footer{margin-top:16px;color:var(--muted);font-size:13px;text-align:center}
+    /* confetti pieces */
+    .confetti-piece{position:absolute;width:10px;height:10px;border-radius:2px;opacity:0.95;will-change:transform,opacity}
+    /* cute badge */
+    .badge{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(90deg,var(--soft-pink),#fff);padding:8px 12px;border-radius:999px;box-shadow:0 6px 18px rgba(124,58,237,0.06)}
+    /* responsive */
+    @media (max-width:600px){.phrase-box{font-size:20px;min-height:78px}.floater{font-size:20px}}
+  
+/* --- Fancy dropdown styling --- */
+select {
+  background: linear-gradient(90deg, #fce7f3, #e0f2fe);
+  border: none;
+  border-radius: 12px;
+  padding: 10px 14px;
+  color: #333;
+  font-weight: 500;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+  transition: all 0.25s ease;
+  cursor: pointer;
+}
+
+select:hover {
+  background: linear-gradient(90deg, #fde68a, #fbcfe8);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+}
+
+select:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(245,158,11,0.35);
+}
+
+/* Optional color bar behind the dropdowns */
+.dropdown-bar {
+  background: linear-gradient(90deg, #fbcfe8, #e0f2fe, #fde68a);
+  height: 4px;
+  border-radius: 4px;
+  margin-top: 4px;
+  transition: opacity 0.3s ease;
+  opacity: 0.8;
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="appWrap">
+<div aria-hidden="true" class="floaters" id="floaters"></div>
+<header>
+<div class="badge"><span style="font-size:22px">🐰</span><div>
+<h1>Typing Practice — Cute Mode</h1>
+<div class="meta">Practice phrases • playful stats • gentle animations</div>
+</div></div>
+<div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+<label style="display:flex;align-items:center;gap:8px"><span>Mode</span>
+<select id="modeSelect" title="Mode">
+<option value="repeat">Repeat Same Phrase</option>
+<option value="autoNext">Auto Next Phrase</option>
+</select><div class="dropdown-bar"></div>
+</label>
+</div>
+</header>
+<p class="lead" style="margin-top:12px">Type the phrase exactly. Finish a phrase to either repeat it or move to the next — your choice!</p>
+<div style="display:flex;gap:12px;align-items:center;margin-top:12px">
+<label>Phrase
+        <select aria-label="Choose phrase" id="phraseSelector"></select><div class="dropdown-bar"></div>
+</label>
+<div aria-live="polite" class="stats" role="status">
+<div><strong id="wpm">0</strong><div style="font-size:12px;color:var(--muted)">WPM</div></div>
+<div><strong id="acc">100%</strong><div style="font-size:12px;color:var(--muted)">Acc</div></div>
+<div><strong id="done">0</strong><div style="font-size:12px;color:var(--muted)">Done</div></div>
+</div>
+</div>
+<div aria-live="polite" class="phrase-box" id="phraseBox"></div>
+<div class="controls">
+<div style="flex:1">
+<input autocapitalize="off" autocomplete="off" autocorrect="off" id="hiddenInput" placeholder="Start typing anywhere..." spellcheck="false" type="text"/>
+<div class="meta">Mode: <strong id="modeLabel">Repeat Same Phrase</strong> · Repeat list: <strong id="repeatLabel">Infinite</strong></div>
+</div>
+<div style="display:flex;gap:8px;align-items:center">
+<button id="btnRestart">Restart</button>
+<button class="secondary" id="btnPause">Pause</button>
+<label style="display:flex;align-items:center;gap:8px">Speed <input id="timeFactor" max="2" min="0.5" step="0.1" type="range" value="1"/></label>
+</div>
+</div>
+<footer>
+      Phrases: <code>Queen And Zebra</code>, <code>Wait Super X-friends</code>, <code>Elephant Drinks Coke</code>, <code>Rabbit Finds Vegetables</code>, <code>To Go BBQ To Go BBQ</code>.
+    </footer>
+</div>
+<script>
+    // --- Data ---
+    const phrases = [
+      'Queen And Zebra',
+      'Wait Super X-friends',
+      'Elephant Drinks Coke',
+      'Rabbit Finds Vegetables',
+      'To Go BBQ To Go BBQ'
+    ];
+
+    // --- Elements ---
+    const phraseBox = document.getElementById('phraseBox');
+    const modeSelect = document.getElementById('modeSelect');
+    const phraseSelector = document.getElementById('phraseSelector');
+    const wpmEl = document.getElementById('wpm');
+    const accEl = document.getElementById('acc');
+    const doneEl = document.getElementById('done');
+    const btnRestart = document.getElementById('btnRestart');
+    const btnPause = document.getElementById('btnPause');
+    const timeFactor = document.getElementById('timeFactor');
+    const hiddenInput = document.getElementById('hiddenInput');
+    const modeLabel = document.getElementById('modeLabel');
+    const repeatLabel = document.getElementById('repeatLabel');
+    const floaters = document.getElementById('floaters');
+    const appWrap = document.getElementById('appWrap');
+
+    // --- State ---
+    let phraseIndex = 0, charIndex = 0, startedAt = null, timerId = null, paused = false;
+    let totalTyped = 0, totalCorrect = 0, completedCount = 0;
+
+    // populate selector
+    phrases.forEach((p,i)=>{
+      const opt = document.createElement('option'); opt.value=i; opt.textContent=p;
+      phraseSelector.appendChild(opt);
+    });
+
+    phraseSelector.addEventListener('change', ()=>{ phraseIndex = parseInt(phraseSelector.value); resetPhrase(); });
+
+    // render phrase
+    function renderPhrase(){
+      const text = phrases[phraseIndex];
+      phraseBox.innerHTML = '';
+      for(let i=0;i<text.length;i++){
+        const span = document.createElement('span');
+        span.className = 'char' + (i===charIndex ? ' current' : '');
+        span.textContent = text[i];
+        phraseBox.appendChild(span);
+      }
+    }
+
+    function resetPhrase(){
+      charIndex = 0; phraseBox.classList.remove('complete'); renderPhrase();
+    }
+
+    function startIfNeeded(){ if(!startedAt) startedAt = Date.now(); if(!timerId) timerId = setInterval(updateStats,500); }
+
+    function updateStats(){
+      const now = Date.now();
+      const minutes = Math.max((now - (startedAt||now))/60000, 1/60);
+      const grossWpm = Math.round((totalTyped/5)/minutes);
+      const accuracy = totalTyped ? Math.round((totalCorrect/totalTyped)*100) : 100;
+      wpmEl.textContent = grossWpm; accEl.textContent = accuracy+'%'; doneEl.textContent = completedCount;
+    }
+
+    function handleKey(e){
+      if(paused) return;
+      if(e.key.length>1 && e.key!=='Backspace') return;
+      startIfNeeded();
+      const expected = phrases[phraseIndex][charIndex] || '';
+      const spans = phraseBox.querySelectorAll('.char');
+
+      if(e.key==='Backspace'){
+        if(charIndex>0){
+          charIndex--; spans[charIndex].classList.remove('incorrect','correct');
+          spans.forEach((s,i)=>s.classList.toggle('current', i===charIndex));
+        }
+        return;
+      }
+
+      totalTyped++;
+      if(e.key===expected){ spans[charIndex].classList.add('correct'); totalCorrect++; } else { spans[charIndex].classList.add('incorrect'); }
+      charIndex++; spans.forEach((s,i)=>s.classList.toggle('current', i===charIndex));
+
+      if(charIndex>=phrases[phraseIndex].length){
+        completedCount++;
+        phraseBox.classList.add('complete');
+        playFinishEffects();
+        setTimeout(()=>{
+          phraseBox.classList.remove('complete');
+          if(modeSelect.value==='autoNext'){ phraseIndex=(phraseIndex+1)%phrases.length; phraseSelector.value=phraseIndex; }
+          resetPhrase();
+        }, 380 * timeFactor.value);
+      }
+
+      updateStats();
+    }
+
+    // Focus hidden input to capture typing easily
+    function focusInput(){ hiddenInput.focus(); }
+    window.addEventListener('click', (e)=>{ try{ const el=e.target; if(el && el.closest && (el.closest('select')||el.closest('button')||el.closest('input')||el.closest('label'))) return;}catch{}; focusInput();});
+    hiddenInput.addEventListener('input', ()=>{ hiddenInput.value=''; });
+
+    // Controls
+    btnRestart.addEventListener('click', ()=>{ phraseIndex=0; phraseSelector.value=0; totalTyped=0; totalCorrect=0; completedCount=0; startedAt=null; updateStats(); resetPhrase(); });
+    btnPause.addEventListener('click', ()=>{ paused=!paused; btnPause.textContent = paused ? 'Resume' : 'Pause'; if(!paused) focusInput(); });
+
+    modeSelect.addEventListener('change', ()=>{ modeLabel.textContent = modeSelect.value==='repeat' ? 'Repeat Same Phrase' : 'Auto Next Phrase'; });
+
+    // cute floating emoji generation
+    const emojiSet = ['🐰','🦊','🐧','🦄','🌸','✨','🎈'];
+    function makeFloaters(){
+      floaters.innerHTML=''; const w = appWrap.clientWidth;
+      for(let i=0;i<8;i++){
+        const el = document.createElement('div');
+        el.className='floater';
+        el.textContent = emojiSet[i % emojiSet.length];
+        const left = Math.random()*80 + '%';
+        el.style.left = left;
+        el.style.top = (Math.random()*40)+'px';
+        el.style.animationDuration = (6 + Math.random()*6) + 's';
+        el.style.opacity = 0.9 - Math.random()*0.3;
+        el.style.fontSize = (18 + Math.random()*12) + 'px';
+        floaters.appendChild(el);
+      }
+    }
+    window.addEventListener('resize', makeFloaters);
+
+    // confetti on finish
+    function playFinishEffects(){
+      spawnConfetti(18);
+    }
+
+    function spawnConfetti(count=12){
+      const colors = ['#FF6B6B','#FFD166','#6BCB77','#4D96FF','#C084FC'];
+      const rect = phraseBox.getBoundingClientRect();
+      for(let i=0;i<count;i++){
+        const conf = document.createElement('div');
+        conf.className = 'confetti-piece';
+        conf.style.background = colors[i % colors.length];
+        conf.style.left = (rect.left + rect.width/2 + (Math.random()*160 - 80)) + 'px';
+        conf.style.top = (rect.top + rect.height/2 + (Math.random()*40 - 20)) + 'px';
+        conf.style.transform = `translateY(0) rotate(${Math.random()*360}deg)`;
+        conf.style.zIndex = 9999;
+        document.body.appendChild(conf);
+        const dx = (Math.random()*280 - 140) * (Math.random()+0.2);
+        const dy = - (120 + Math.random()*420);
+        const rot = (Math.random()*720 - 360);
+        conf.animate([
+          { transform: `translate(0px,0px) rotate(0deg)`, opacity:1 },
+          { transform: `translate(${dx}px,${dy}px) rotate(${rot}deg)`, opacity:0.9 },
+          { transform: `translate(${dx*1.5}px,${dy*1.2}px) rotate(${rot*1.8}deg)`, opacity:0 }
+        ], { duration: 900 + Math.random()*700, easing:'cubic-bezier(.22,.9,.32,1)' });
+        setTimeout(()=>{ try{ conf.remove(); }catch{} }, 2000);
+      }
+    }
+
+    // tiny decorative bounce for badge on complete
+    function badgeBounce(){
+      const badge = document.querySelector('.badge');
+      if(!badge) return;
+      badge.animate([{transform:'translateY(0)'},{transform:'translateY(-6px)'},{transform:'translateY(0)'}],{duration:420, easing:'ease-out'});
+    }
+
+    // trigger both confetti & badge bounce
+    function playFinishEffects(){
+      spawnConfetti(16);
+      badgeBounce();
+    }
+
+    // init floater decorations, phrase
+    makeFloaters();
+    renderPhrase();
+    updateStats();
+    // focus input initially for keyboard
+    setTimeout(()=>{ try{ hiddenInput.focus(); }catch{} },300);
+
+    // global key listener
+    window.addEventListener('keydown', handleKey);
+
+    // accessibility
+    phraseBox.setAttribute('tabindex','0');
+
+  </script>
+</body>
+</html>
